@@ -2,34 +2,31 @@ import { NextResponse } from 'next/server';
 import { generateContentSafe, extractJSON, tryParseJSON } from '@/lib/openrouter/client';
 
 const uiKeys = {
-  'practice': 'Conversation Practice',
-  'topic': 'Topic',
-  'online': 'AI ONLINE',
-  'roadmap': 'Your Roadmap',
+  'practice': 'Study Session',
+  'topic': 'Mode',
+  'online': 'AI TEACHER ONLINE',
+  'roadmap': 'Study Plan',
   'complete': 'Complete',
   'completed': 'COMPLETED',
   'in_progress': 'IN PROGRESS',
   'locked': 'LOCKED',
   'listen': 'Listen',
-  'translate': 'Translate',
+  'translate': 'Explain',
   'connected': 'Connected',
-  'join': 'Join Call',
-  'leave': 'Leave',
-  'placeholder': 'Talk to MisSpoke !!',
+  'join': 'Start Study Session',
+  'leave': 'End Session',
+  'placeholder': 'Ask your doubt to Study Buddy...',
+  'listening': 'Listening to your doubt...',
+  'speaking_suffix': 'teacher is explaining...',
   'dashboard': 'Dashboard',
   'community': 'Community',
   'login': 'Log In',
   'signup': 'Sign Up',
   'hi': 'Hi',
   'logout': 'Log Out',
-  'select_language': 'Select Your Language',
-  'unlock_cultures': 'Choose from our curated selection of languages. Unlock new cultures and career opportunities with our AI-driven path.',
-  'filter_all': 'All',
-  'filter_beginner': 'Beginner',
-  'filter_intermediate': 'Intermediate',
-  'filter_advanced': 'Advanced',
-  'choose_personality': 'Choose Your AI Personality',
-  'mood_match': 'Every mood has a match. Who do you want to talk to today?'
+  'select_subject': 'Select Your Subject',
+  'choose_how': 'How Do You Want to Study?',
+  'choose_style': 'Choose Your Teaching Style'
 };
 
 export async function POST(request: Request) {

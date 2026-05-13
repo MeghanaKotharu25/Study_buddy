@@ -52,7 +52,7 @@ export interface UserProfile {
   };
 }
 
-interface MisSpokeDB extends DBSchema {
+interface StudyBuddyDB extends DBSchema {
   sessions: {
     key: string;
     value: SessionMemory;
@@ -76,14 +76,14 @@ interface MisSpokeDB extends DBSchema {
   };
 }
 
-const DB_NAME = 'misspoke-db';
+const DB_NAME = 'study-buddy-db';
 const DB_VERSION = 2;
 
-let dbPromise: Promise<IDBPDatabase<MisSpokeDB>>;
+let dbPromise: Promise<IDBPDatabase<StudyBuddyDB>>;
 
 export const getDB = () => {
   if (!dbPromise) {
-    dbPromise = openDB<MisSpokeDB>(DB_NAME, DB_VERSION, {
+    dbPromise = openDB<StudyBuddyDB>(DB_NAME, DB_VERSION, {
       upgrade(db) {
         // Sessions store
         if (!db.objectStoreNames.contains('sessions')) {
@@ -127,7 +127,7 @@ export const getAllSessions = async () => {
   return db.getAllFromIndex('sessions', 'by-date');
 };
 
-export const updateUserProfile = async (updates: Partial<MisSpokeDB['userProfile']['value']>) => {
+export const updateUserProfile = async (updates: Partial<StudyBuddyDB['userProfile']['value']>) => {
   const db = await getDB();
   const current = await db.get('userProfile', 'default') || {
     id: 'default',

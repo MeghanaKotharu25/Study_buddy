@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "MisSpoke - Master a New Language by Speaking",
-  description: "Voice-first AI language learning that adapts to you. Practice speaking with AI tutors that remember, adapt, and evolve.",
-  keywords: ["language learning", "AI tutor", "voice learning", "speak to learn", "ElevenLabs"],
+  title: "Study Buddy - Your AI-Powered Study Assistant",
+  description: "Learn smarter with Study Buddy. Voice-first AI study sessions that adapt to your subject, pace, and learning style.",
+  keywords: ["study buddy", "AI tutor", "student assistant", "voice study", "exam prep", "ElevenLabs"],
   openGraph: {
-    title: "MisSpoke - Master a New Language by Speaking",
-    description: "Voice-first AI language learning that adapts to you",
+    title: "Study Buddy - Your AI-Powered Study Assistant",
+    description: "Voice-first AI study sessions that adapt to you",
     type: "website",
   },
 };

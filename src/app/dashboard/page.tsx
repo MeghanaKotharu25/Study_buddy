@@ -169,6 +169,66 @@ export default function DashboardPage() {
             ))}
           </div>
 
+          {/* ── Learning Insights ── */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="grid lg:grid-cols-4 gap-6 mb-10"
+          >
+            <div className="lg:col-span-3 glass rounded-3xl p-8 border border-white/5 relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-64 h-64 bg-primary-500/5 rounded-full -mr-32 -mt-32 blur-3xl" />
+                <div className="relative z-10">
+                    <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
+                        <TrendingUp className="w-5 h-5 text-primary-400" />
+                        Subject Mastery Breakdown
+                    </h3>
+                    <div className="grid sm:grid-cols-2 gap-8">
+                        {MOCK_SUBJECT_PROGRESS.map((sp, i) => {
+                             const subj = SUBJECTS.find((s) => s.id === sp.id);
+                             return (
+                                <div key={sp.id} className="space-y-2">
+                                    <div className="flex justify-between items-end">
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-xl">{subj?.emoji}</span>
+                                            <span className="text-sm font-medium text-gray-300">{subj?.name}</span>
+                                        </div>
+                                        <span className="text-xs font-bold text-primary-400">{sp.progress}%</span>
+                                    </div>
+                                    <div className="h-2 bg-white/5 rounded-full overflow-hidden">
+                                        <motion.div
+                                            initial={{ width: 0 }}
+                                            animate={{ width: `${sp.progress}%` }}
+                                            transition={{ duration: 1, delay: 0.3 + (i * 0.1) }}
+                                            className="h-full bg-gradient-to-r from-primary-500 to-indigo-500 rounded-full shadow-glow-sm"
+                                        />
+                                    </div>
+                                </div>
+                             )
+                        })}
+                    </div>
+                </div>
+            </div>
+
+            <div className="glass rounded-3xl p-8 border border-white/5 bg-gradient-to-br from-primary-500/5 to-transparent flex flex-col justify-between">
+                <div>
+                    <h3 className="text-lg font-bold text-white mb-2 flex items-center gap-2">
+                        <Zap className="w-5 h-5 text-yellow-400" />
+                        Quick Recommendation
+                    </h3>
+                    <p className="text-sm text-gray-400 leading-relaxed">
+                        Based on your recent performance, we recommend a 15-minute <strong>Viva Session</strong> on <strong>Operating Systems</strong> to solidify your knowledge.
+                    </p>
+                </div>
+                <Link
+                    href="/learn?subject=operating-systems&mode=viva-practice"
+                    className="mt-6 btn-primary py-3 text-sm flex items-center justify-center gap-2"
+                >
+                    Start Recommended <ArrowRight className="w-4 h-4" />
+                </Link>
+            </div>
+          </motion.div>
+
           {/* ── Main two-column layout ── */}
           <div className="grid lg:grid-cols-3 gap-8">
 
