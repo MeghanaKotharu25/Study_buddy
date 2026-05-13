@@ -6,9 +6,12 @@ import { v4 as uuidv4 } from 'uuid';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSearchParams } from 'next/navigation';
 import {
-  Mic, Phone, PhoneOff, Volume2, VolumeX, Languages as LanguagesIcon,
-  User as UserIcon, X, Send
+  Mic, Phone, PhoneOff, Volume2, VolumeX,
+  User as UserIcon, X, Send, BookOpen, FileText
 } from 'lucide-react';
+import { SUBJECTS } from '@/lib/constants/subjects';
+import { STUDY_MODES } from '@/lib/constants/studyModes';
+import { TEACHING_STYLES } from '@/lib/constants/teachingStyles';
 
 import { useConversation } from '@11labs/react';
 import { useVoiceMemory } from '@/hooks/useVoiceMemory';
@@ -28,19 +31,30 @@ interface Message {
 
 function LearnPageContent() {
   const searchParams = useSearchParams();
-  const lang = searchParams.get('lang') || 'spanish';
+
+  // ── Study params (new flow) ──────────────────────────────────────────────
+  const subjectId  = searchParams.get('subject')  || (typeof window !== 'undefined' ? localStorage.getItem('selectedSubject')       : null) || 'programming';
+  const modeId     = searchParams.get('mode')     || (typeof window !== 'undefined' ? localStorage.getItem('selectedStudyMode')     : null) || 'learn-concept';
+  const styleId    = searchParams.get('style')    || (typeof window !== 'undefined' ? localStorage.getItem('selectedTeachingStyle') : null) || 'friendly-mentor';
+
+  const currentSubject = SUBJECTS.find(s => s.id === subjectId)       ?? SUBJECTS[0];
+  const currentMode    = STUDY_MODES.find(m => m.id === modeId)       ?? STUDY_MODES[0];
+  const currentStyle   = TEACHING_STYLES.find(ts => ts.id === styleId) ?? TEACHING_STYLES[1];
+
+  // ── Legacy compat: keep lang / personality so backend API calls still work ─
+  const lang = searchParams.get('lang') || subjectId;
   const paramPersonality = searchParams.get('personality');
-  const [personality, setPersonality] = useState(paramPersonality || 'cheerful');
+  const [personality, setPersonality] = useState(paramPersonality || styleId);
 
   useEffect(() => {
     if (!paramPersonality) {
-      const saved = localStorage.getItem('selectedPersonality');
+      const saved = localStorage.getItem('selectedTeachingStyle') || localStorage.getItem('selectedPersonality');
       if (saved) setPersonality(saved);
     }
   }, [paramPersonality]);
 
-  const [topic, setTopic] = useState('Free Conversation');
-  const [level, setLevel] = useState('Beginner');
+  const [topic, setTopic] = useState(currentMode.title);
+  const [level, setLevel] = useState('Intermediate');
   const [confidenceScores, setConfidenceScores] = useState<number[]>([]);
 
   // Load dynamic preferences
@@ -97,23 +111,24 @@ function LearnPageContent() {
   const [agentConfig, setAgentConfig] = useState<{ systemPrompt: string; firstMessage: string } | null>(null);
 
   const [nativeLanguage, setNativeLanguage] = useState('English');
+  // Study-focused UI string map
   const [uiTranslations, setUiTranslations] = useState<Record<string, string>>({
-    'practice': 'Conversation Practice',
-    'topic': 'Topic',
-    'online': 'AI ONLINE',
-    'roadmap': 'Your Roadmap',
+    'practice': 'Study Session',
+    'topic': 'Mode',
+    'online': 'AI TEACHER ONLINE',
+    'roadmap': 'Study Plan',
     'complete': 'Complete',
     'completed': 'COMPLETED',
     'in_progress': 'IN PROGRESS',
     'locked': 'LOCKED',
     'listen': 'Listen',
-    'translate': 'Translate',
+    'translate': 'Explain',
     'connected': 'Connected',
-    'join': 'Join Call',
-    'leave': 'Leave',
-    'placeholder': 'Talk to MisSpoke !!',
-    'listening': 'Listening carefully...',
-    'speaking_suffix': 'tutor is speaking...'
+    'join': 'Start Study Session',
+    'leave': 'End Session',
+    'placeholder': 'Ask your doubt…',
+    'listening': 'Listening to your doubt...',
+    'speaking_suffix': 'teacher is explaining...'
   });
 
   const t = (key: string) => {
@@ -527,18 +542,22 @@ function LearnPageContent() {
       <div className="flex-1 flex">
         {/* Chat Area */}
         <div className="flex-1 flex flex-col">
-          {/* Topic Header */}
-          <div className="px-6 py-5 border-b border-white/5 bg-dark-900/50 backdrop-blur-md flex items-center justify-between sticky top-0 z-20">
-            <div>
-              <h1 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-white/60">{t('practice')}</h1>
-              <p className="text-gray-400 text-sm flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary-500 shadow-glow-sm" />
-                {t('topic')}: Immersive Daily Conversation
-              </p>
+          {/* Session Header */}
+          <div className="px-6 py-4 border-b border-white/5 bg-dark-900/50 backdrop-blur-md flex items-center justify-between sticky top-0 z-20">
+            <div className="flex items-center gap-4">
+              <span className="text-2xl">{currentSubject.emoji}</span>
+              <div>
+                <h1 className="text-xl font-bold text-white">{currentSubject.name}</h1>
+                <div className="flex items-center gap-2 text-xs text-gray-400 mt-0.5">
+                  <span>{currentMode.icon} {currentMode.title}</span>
+                  <span className="w-1 h-1 rounded-full bg-gray-600" />
+                  <span>{currentStyle.traits[0]} {currentStyle.name}</span>
+                </div>
+              </div>
             </div>
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-              <span className="text-green-400 font-medium">{t('online')}</span>
+              <span className="text-green-400 font-medium text-sm">{t('online')}</span>
             </div>
           </div>
 
@@ -561,7 +580,7 @@ function LearnPageContent() {
 
                   <div className={`max-w-md ${message.type === 'user' ? 'order-first' : ''}`}>
                     <p className="text-xs text-gray-500 mb-1">
-                      {message.type === 'ai' ? 'MisSpoke AI' : 'You'}
+                      {message.type === 'ai' ? `Study Buddy AI · ${currentStyle.name}` : 'You'}
                     </p>
                     <div className={`rounded-2xl px-5 py-4 shadow-xl backdrop-blur-sm ${message.type === 'ai'
                       ? 'glass-dark text-white border-l-4 border-l-primary-500'
@@ -581,14 +600,6 @@ function LearnPageContent() {
                         >
                           <Volume2 className="w-4 h-4" />
                           {t('listen')}
-                        </button>
-                        <button
-                          onClick={() => handleTranslate(message.id, message.content)}
-                          disabled={message.isTranslating}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-dark-800 text-gray-400 hover:text-white text-sm transition-colors"
-                        >
-                          <LanguagesIcon className="w-4 h-4" />
-                          {message.isTranslating ? 'Translating...' : t('translate')}
                         </button>
                       </div>
                     )}
@@ -678,14 +689,20 @@ function LearnPageContent() {
               <X className="w-10 h-10" />
             </button>
 
-            <div className="text-center mb-16">
+            <div className="text-center mb-10">
               <h2 className="text-4xl font-bold text-white mb-4 tracking-tight">{t('practice')}</h2>
-              <div className="flex items-center justify-center gap-3">
+              <div className="flex items-center justify-center gap-3 flex-wrap">
                 <span className="px-3 py-1 rounded-full bg-primary-500/20 text-primary-400 text-sm font-medium border border-primary-500/30">
-                  {lang}
+                  {currentSubject.emoji} {currentSubject.name}
                 </span>
                 <span className="w-1.5 h-1.5 rounded-full bg-gray-600" />
-                <span className="text-gray-400 font-medium">{topic}</span>
+                <span className="px-3 py-1 rounded-full bg-white/5 text-gray-400 text-sm border border-white/10">
+                  {currentMode.icon} {currentMode.title}
+                </span>
+                <span className="w-1.5 h-1.5 rounded-full bg-gray-600" />
+                <span className="px-3 py-1 rounded-full bg-white/5 text-gray-400 text-sm border border-white/10">
+                  {currentStyle.traits[0]} {currentStyle.name}
+                </span>
               </div>
             </div>
 
@@ -704,17 +721,16 @@ function LearnPageContent() {
                       : 'bg-dark-800 text-white border border-white/5'
                       }`}>
                       <p className="text-sm font-medium opacity-70 mb-1">
-                        {message.type === 'ai' ? 'MisSpoke AI' : 'You'}
+                        {message.type === 'ai' ? `Study Buddy AI` : 'You'}
                       </p>
                       <p className="text-lg leading-relaxed">{message.content}</p>
                       {message.type === 'ai' && (
                         <button
-                          onClick={() => handleTranslate(message.id, message.content)}
-                          disabled={message.isTranslating}
+                          onClick={() => handleListen(message.content)}
                           className="mt-2 text-xs text-primary-400 hover:text-primary-300 transition-colors flex items-center gap-1"
                         >
-                          <LanguagesIcon className="w-3 h-3" />
-                          {message.isTranslating ? 'Translating...' : (message.translation ? 'Re-translate' : 'Translate')}
+                          <Volume2 className="w-3 h-3" />
+                          Listen again
                         </button>
                       )}
                       {message.translation && (
@@ -770,7 +786,9 @@ function LearnPageContent() {
 
               <div className="text-center">
                 <p className="text-xl text-white font-semibold mb-6 tracking-wide">
-                  {conversation.isSpeaking ? `${personality} ${lang} ${t('speaking_suffix')}` : t('listening')}
+                  {conversation.isSpeaking
+                    ? `${currentStyle.name} ${t('speaking_suffix')}`
+                    : t('listening')}
                 </p>
 
                 <div className="flex items-center justify-center gap-6">
