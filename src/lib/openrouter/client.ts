@@ -12,8 +12,8 @@ const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
 // Available models to try in order of preference
 // Optimized based on actual availability and performance
 const modelsToTry = [
-    'google/gemini-2.0-flash-exp:free',       // Free, fast (Rate limits apply)
-    'meta-llama/llama-3.1-8b-instruct',       // Standard (Cheap/Free tier often available)
+    'meta-llama/llama-3.3-70b-instruct:free', // Fast, very smart, highly available
+    'meta-llama/llama-3.1-8b-instruct:free',  // Solid backup
     'mistralai/mistral-7b-instruct',          // Standard
     'microsoft/phi-3-mini-128k-instruct:free',// High quality free model
     'openchat/openchat-7:free',               // Free fallback
@@ -103,7 +103,7 @@ export async function generateContentSafe(prompt: string): Promise<string | null
                     'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
                     'Content-Type': 'application/json',
                     'HTTP-Referer': process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000',
-                    'X-Title': 'Language Tutor Bot'
+                    'X-Title': 'Study Buddy Bot'
                 },
                 body: JSON.stringify({
                     model: modelName,
@@ -173,7 +173,7 @@ export async function generateWithMessagesSafe(
                     'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
                     'Content-Type': 'application/json',
                     'HTTP-Referer': process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000',
-                    'X-Title': 'Language Tutor Bot'
+                    'X-Title': 'Study Buddy Bot'
                 },
                 body: JSON.stringify({
                     model: modelName,
@@ -235,6 +235,8 @@ export async function generateSessionSummary(transcript: string) {
         "vocabulary": ["issue 1"]
       }
     }
+    
+    IMPORTANT: You must return ONLY raw JSON. Do NOT include markdown blocks (\`\`\`). Do NOT include any introductory text like "Here is the JSON". Start your response exactly with { and end exactly with }.
   `;
 
     const text = await generateContentSafe(prompt);
