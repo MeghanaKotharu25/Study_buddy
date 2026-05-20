@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, Flame } from 'lucide-react';
+import { ArrowRight, BookOpen, Flame, ExternalLink, MonitorPlay, FileText, MessageSquare, Wrench } from 'lucide-react';
 import Header from '@/components/Header';
 import { SUBJECTS, DIFFICULTY_COLORS, type DifficultyLevel } from '@/lib/constants/subjects';
 
@@ -23,6 +23,17 @@ export default function SubjectsPage() {
   const handleSelect = (id: string) => {
     setSelectedSubjectId(id);
     localStorage.setItem('selectedSubject', id);
+  };
+
+  const getResourceIcon = (type: string) => {
+    switch (type) {
+      case 'course': return <MonitorPlay className="w-3.5 h-3.5" />;
+      case 'book': return <BookOpen className="w-3.5 h-3.5" />;
+      case 'paper': return <FileText className="w-3.5 h-3.5" />;
+      case 'discussion': return <MessageSquare className="w-3.5 h-3.5" />;
+      case 'tool': return <Wrench className="w-3.5 h-3.5" />;
+      default: return <ExternalLink className="w-3.5 h-3.5" />;
+    }
   };
 
   return (
@@ -151,6 +162,28 @@ export default function SubjectsPage() {
                       </div>
                     ))}
                   </div>
+
+                  {/* Resources */}
+                  {subject.resources && subject.resources.length > 0 && (
+                    <div className="mt-4 pt-4 border-t border-white/5 space-y-2">
+                      <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider block mb-1">Recommended Resources</span>
+                      {subject.resources.slice(0, 3).map((res) => (
+                        <a
+                          key={res.title}
+                          href={res.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-start gap-2 text-xs text-primary-300 hover:text-primary-200 transition-colors group/link"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <div className="mt-0.5 opacity-70 group-hover/link:opacity-100 flex-shrink-0">
+                            {getResourceIcon(res.type)}
+                          </div>
+                          <span className="leading-tight flex-1 line-clamp-2">{res.title}</span>
+                        </a>
+                      ))}
+                    </div>
+                  )}
                 </motion.div>
               );
             })}

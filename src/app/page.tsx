@@ -10,9 +10,6 @@ import {
   Brain,
   BookOpen,
   Target,
-  MessageCircle,
-  Zap,
-  TrendingUp,
   Award,
 } from 'lucide-react';
 import Header from '@/components/Header';

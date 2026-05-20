@@ -418,7 +418,7 @@ export default function DashboardPage() {
                   <h3 className="font-bold text-white">Revision Reminder</h3>
                 </div>
                 <p className="text-sm text-gray-400 mb-4">
-                  You haven't revised <strong className="text-white">DBMS Normalization</strong> in 5
+                  You haven&apos;t revised <strong className="text-white">DBMS Normalization</strong> in 5
                   days. Spaced repetition suggests reviewing it today.
                 </p>
                 <Link
