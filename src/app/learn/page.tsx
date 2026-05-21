@@ -6,9 +6,12 @@ import { v4 as uuidv4 } from 'uuid';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSearchParams } from 'next/navigation';
 import {
-  Mic, Phone, PhoneOff, Volume2, VolumeX, Languages as LanguagesIcon,
+  Mic, Phone, PhoneOff, Volume2, VolumeX,
   User as UserIcon, X, Send
 } from 'lucide-react';
+import { SUBJECTS } from '@/lib/constants/subjects';
+import { STUDY_MODES } from '@/lib/constants/studyModes';
+import { TEACHING_STYLES } from '@/lib/constants/teachingStyles';
 
 import { useConversation } from '@11labs/react';
 import { useVoiceMemory } from '@/hooks/useVoiceMemory';
@@ -28,19 +31,30 @@ interface Message {
 
 function LearnPageContent() {
   const searchParams = useSearchParams();
-  const lang = searchParams.get('lang') || 'spanish';
+
+  // ── Study params (new flow) ──────────────────────────────────────────────
+  const subjectId  = searchParams.get('subject')  || (typeof window !== 'undefined' ? localStorage.getItem('selectedSubject')       : null) || 'programming';
+  const modeId     = searchParams.get('mode')     || (typeof window !== 'undefined' ? localStorage.getItem('selectedStudyMode')     : null) || 'learn-concept';
+  const styleId    = searchParams.get('style')    || (typeof window !== 'undefined' ? localStorage.getItem('selectedTeachingStyle') : null) || 'friendly-mentor';
+
+  const currentSubject = SUBJECTS.find(s => s.id === subjectId)       ?? SUBJECTS[0];
+  const currentMode    = STUDY_MODES.find(m => m.id === modeId)       ?? STUDY_MODES[0];
+  const currentStyle   = TEACHING_STYLES.find(ts => ts.id === styleId) ?? TEACHING_STYLES[1];
+
+  // ── Legacy compat: keep lang / personality so backend API calls still work ─
+  const lang = searchParams.get('lang') || subjectId;
   const paramPersonality = searchParams.get('personality');
-  const [personality, setPersonality] = useState(paramPersonality || 'cheerful');
+  const [personality, setPersonality] = useState(paramPersonality || styleId);
 
   useEffect(() => {
     if (!paramPersonality) {
-      const saved = localStorage.getItem('selectedPersonality');
+      const saved = localStorage.getItem('selectedTeachingStyle') || localStorage.getItem('selectedPersonality');
       if (saved) setPersonality(saved);
     }
   }, [paramPersonality]);
 
-  const [topic, setTopic] = useState('Free Conversation');
-  const [level, setLevel] = useState('Beginner');
+  const [topic, setTopic] = useState(currentMode.title);
+  const [level, setLevel] = useState('Intermediate');
   const [confidenceScores, setConfidenceScores] = useState<number[]>([]);
 
   // Load dynamic preferences
@@ -96,71 +110,44 @@ function LearnPageContent() {
 
   const [agentConfig, setAgentConfig] = useState<{ systemPrompt: string; firstMessage: string } | null>(null);
 
-  const [nativeLanguage, setNativeLanguage] = useState('English');
-  const [uiTranslations, setUiTranslations] = useState<Record<string, string>>({
-    'practice': 'Conversation Practice',
-    'topic': 'Topic',
-    'online': 'AI ONLINE',
-    'roadmap': 'Your Roadmap',
+  // Study-focused UI string map
+  const uiTranslations: Record<string, string> = {
+    'practice': 'Study Session',
+    'topic': 'Mode',
+    'online': 'AI TEACHER ONLINE',
+    'roadmap': 'Study Plan',
     'complete': 'Complete',
     'completed': 'COMPLETED',
     'in_progress': 'IN PROGRESS',
     'locked': 'LOCKED',
     'listen': 'Listen',
-    'translate': 'Translate',
+    'translate': 'Explain',
     'connected': 'Connected',
-    'join': 'Join Call',
-    'leave': 'Leave',
-    'placeholder': 'Talk to MisSpoke !!',
-    'listening': 'Listening carefully...',
-    'speaking_suffix': 'tutor is speaking...'
-  });
+    'join': 'Start Study Session',
+    'leave': 'End Session',
+    'placeholder': 'Ask your doubt…',
+    'listening': 'Listening to your doubt...',
+    'speaking_suffix': 'is explaining...'
+  };
 
   const t = (key: string) => {
     return uiTranslations[key] || key;
   };
-
-  // Fetch UI translations
-  useEffect(() => {
-    const fetchTranslations = async () => {
-      const nativeLang = localStorage.getItem('nativeLanguage') || 'English';
-      setNativeLanguage(nativeLang);
-
-      if (nativeLang === 'English') return;
-
-      try {
-        const response = await fetch('/api/translate-ui', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ targetLanguage: nativeLang })
-        });
-        const data = await response.json();
-        setUiTranslations(data);
-      } catch (error) {
-        console.error('Failed to fetch translations:', error);
-      }
-    };
-
-    fetchTranslations();
-  }, []);
 
   // Fetch dynamic prompt from Gemini
   useEffect(() => {
     const controller = new AbortController();
 
     const fetchPrompt = async () => {
-      const nativeLang = localStorage.getItem('nativeLanguage') || 'English';
-
       try {
         const response = await fetch('/api/prompt', {
           signal: controller.signal,
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            language: lang,
-            nativeLanguage: nativeLang,
-            personality: personality,
-            topic: topic,
+            subject: subjectId,
+            style: styleId,
+            mode: modeId,
             level: level
           })
         });
@@ -195,7 +182,7 @@ function LearnPageContent() {
     fetchPrompt();
 
     return () => controller.abort();
-  }, [lang, personality, topic, level]);
+  }, [lang, personality, topic, level, subjectId, styleId, modeId]);
 
   // Auto-scroll to bottom of chat
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -288,78 +275,41 @@ function LearnPageContent() {
           .slice(0, 10)
       };
 
-      // Construct a strong system instruction to force accent behavior
-      // Determine strict locale (only supported ElevenLabs locales)
-      const localeMap: Record<string, string> = {
-        'spanish': 'es',
-        'french': 'fr',
-        'japanese': 'ja',
-        'tamil': 'ta',
-        'hindi': 'hi',
-        'italian': 'it',
-        'german': 'de',
-        'mandarin': 'zh',
-        'korean': 'ko',
-        'kannada': 'kn',
-        // Fallbacks for unsupported locales (use 'en' but prompt for accent)
-        'telugu': 'en',
-        'malayalam': 'en'
-      };
+      // Determine locale - defaults to en-US for Study Buddy
+      const targetLocale = 'en';
 
-      const targetLocale = localeMap[lang.toLowerCase()] || 'en';
-      const isIndianLanguage = ['telugu', 'tamil', 'malayalam', 'hindi', 'kannada'].includes(lang.toLowerCase());
-
-      // specialized accent instruction
-      let accentInstruction = `You are a native tutor of ${lang}. Speak with a strong, authentic ${lang} accent.`;
-      if (isIndianLanguage) {
-        accentInstruction += " Use a clear Indian English accent when speaking English. Do not use an American or British accent.";
-      }
-
-      // Construct a strong system instruction to force accent behavior
-      const systemInstruction = `[SYSTEM INSTRUCTION: ${accentInstruction} Adopt the persona fully using the specified accent.]`;
-
-      // Strategy: Inject a 'Fake Turn' to prime the conversation history
-      // This forces the agent to acknowledge the persona rule immediately
-      const primingMsg = isIndianLanguage
-        ? `[User]: Please speak with a strong, authentic Indian English accent. Do not use an American accent.\n[AI]: understood. I will speak with a clear Indian accent.`
-        : `[User]: Please speak with a native ${lang} accent.\n[AI]: Understood.`;
+      const systemInstruction = `[SYSTEM INSTRUCTION: You are a subject matter expert in ${currentSubject.name}. Adopt the persona fully.]`;
+      const primingMsg = `[User]: Please explain the concepts clearly.\n[AI]: Understood. Let's study ${currentSubject.name}.`;
 
       const historyText = messages.slice(-10).map(m => `[${m.type === 'user' ? 'User' : 'AI'}]: ${m.content}`).join('\n');
       const finalHistory = `${systemInstruction}\n\n${primingMsg}\n\n${historyText}`;
 
       console.log('DEBUG: Starting Session with config:', {
+        subject: currentSubject.name,
         locale: targetLocale,
-        accent: lang,
         hasSystemInstruction: !!systemInstruction,
-        historyLength: finalHistory.length,
-        previewHistory: finalHistory.substring(0, 200)
+        historyLength: finalHistory.length
       });
 
       await conversation.startSession({
         agentId: agentId,
         connectionType: 'websocket' as const,
         dynamicVariables: {
-          language: lang,
-          personality: personality,
+          subject: currentSubject.name,
+          style: currentStyle.name,
           level: level,
-          topic: topic,
-          // Explicitly tell ElevenLabs the locale to use for STT/TTS
+          mode: currentMode.title,
           locale: targetLocale,
-          // Explicitly instruct agent to use native accent
-          accent: lang,
           system_instruction: systemInstruction,
-
-          // Pass user learning patterns for personalized tutoring
           userPatterns: JSON.stringify(userPatterns),
           focusAreas: userPatterns.commonMistakes.join(', '),
-          // Inject fake turn + history
           history: finalHistory
         }
       });
     } catch (error) {
       console.error('Failed to start conversation:', error);
     }
-  }, [conversation, lang, personality, level, topic, messages]);
+  }, [conversation, lang, personality, level, topic, messages, currentSubject.name, currentStyle.name, currentMode.title]);
 
   const endConversation = useCallback(async () => {
     if (isEnding) return;
@@ -390,36 +340,6 @@ function LearnPageContent() {
     setIsMuted(!isMuted);
   }, [conversation, isMuted]);
 
-  const handleTranslate = async (messageId: string, content: string) => {
-    setMessages(prev => prev.map(msg =>
-      msg.id === messageId ? { ...msg, isTranslating: true } : msg
-    ));
-
-    try {
-      const response = await fetch('/api/translate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          text: content,
-          targetLanguage: nativeLanguage
-        })
-      });
-      const data = await response.json();
-      if (data.translation) {
-        setMessages(prev => prev.map(msg =>
-          msg.id === messageId ? { ...msg, translation: data.translation, isTranslating: false } : msg
-        ));
-      } else {
-        throw new Error(data.error || 'Translation failed');
-      }
-    } catch (error) {
-      console.error('Failed to translate:', error);
-      setMessages(prev => prev.map(msg =>
-        msg.id === messageId ? { ...msg, isTranslating: false } : msg
-      ));
-    }
-  };
-
   const handleSendMessage = async () => {
     if (!inputValue.trim()) return;
 
@@ -444,10 +364,10 @@ function LearnPageContent() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            messages: updatedMessages, // Send the newly updated history
-            language: lang,
-            personality: personality,
-            topic: topic,
+            messages: updatedMessages,
+            subject: currentSubject.name,
+            style: currentStyle.name,
+            mode: currentMode.title,
             level: level
           })
         });
@@ -485,28 +405,10 @@ function LearnPageContent() {
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
 
-    // Map of common learning languages to their native BCP-47 tags
-    const langMap: Record<string, string> = {
-      'spanish': 'es-ES',
-      'french': 'fr-FR',
-      'japanese': 'ja-JP',
-      'german': 'de-DE',
-      'mandarin': 'zh-CN',
-      'italian': 'it-IT',
-      'korean': 'ko-KR',
-      'tamil': 'ta-IN',
-      'telugu': 'te-IN',
-      'malayalam': 'ml-IN',
-      'hindi': 'hi-IN',
-      'kannada': 'kn-IN'
-    };
+    const targetLang = 'en-US';
 
-    const targetLang = langMap[lang.toLowerCase()] || 'en-US';
-
-    // Attempt to find a voice matching the target language
     const voices = window.speechSynthesis.getVoices();
-    const voice = voices.find(v => v.lang.startsWith(targetLang)) ||
-      voices.find(v => v.lang.includes(targetLang.split('-')[0]));
+    const voice = voices.find(v => v.lang.startsWith(targetLang));
 
     if (voice) {
       utterance.voice = voice;
@@ -527,18 +429,22 @@ function LearnPageContent() {
       <div className="flex-1 flex">
         {/* Chat Area */}
         <div className="flex-1 flex flex-col">
-          {/* Topic Header */}
-          <div className="px-6 py-5 border-b border-white/5 bg-dark-900/50 backdrop-blur-md flex items-center justify-between sticky top-0 z-20">
-            <div>
-              <h1 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-white/60">{t('practice')}</h1>
-              <p className="text-gray-400 text-sm flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary-500 shadow-glow-sm" />
-                {t('topic')}: Immersive Daily Conversation
-              </p>
+          {/* Session Header */}
+          <div className="px-6 py-4 border-b border-white/5 bg-dark-900/50 backdrop-blur-md flex items-center justify-between sticky top-0 z-20">
+            <div className="flex items-center gap-4">
+              <span className="text-2xl">{currentSubject.emoji}</span>
+              <div>
+                <h1 className="text-xl font-bold text-white">{currentSubject.name}</h1>
+                <div className="flex items-center gap-2 text-xs text-gray-400 mt-0.5">
+                  <span>{currentMode.icon} {currentMode.title}</span>
+                  <span className="w-1 h-1 rounded-full bg-gray-600" />
+                  <span>{currentStyle.traits[0]} {currentStyle.name}</span>
+                </div>
+              </div>
             </div>
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-              <span className="text-green-400 font-medium">{t('online')}</span>
+              <span className="text-green-400 font-medium text-sm">{t('online')}</span>
             </div>
           </div>
 
@@ -561,7 +467,7 @@ function LearnPageContent() {
 
                   <div className={`max-w-md ${message.type === 'user' ? 'order-first' : ''}`}>
                     <p className="text-xs text-gray-500 mb-1">
-                      {message.type === 'ai' ? 'MisSpoke AI' : 'You'}
+                      {message.type === 'ai' ? `Study Buddy AI · ${currentStyle.name}` : 'You'}
                     </p>
                     <div className={`rounded-2xl px-5 py-4 shadow-xl backdrop-blur-sm ${message.type === 'ai'
                       ? 'glass-dark text-white border-l-4 border-l-primary-500'
@@ -582,22 +488,9 @@ function LearnPageContent() {
                           <Volume2 className="w-4 h-4" />
                           {t('listen')}
                         </button>
-                        <button
-                          onClick={() => handleTranslate(message.id, message.content)}
-                          disabled={message.isTranslating}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-dark-800 text-gray-400 hover:text-white text-sm transition-colors"
-                        >
-                          <LanguagesIcon className="w-4 h-4" />
-                          {message.isTranslating ? 'Translating...' : t('translate')}
-                        </button>
                       </div>
                     )}
-                    {message.translation && (
-                      <div className="mt-2 p-3 rounded-xl bg-primary-500/10 border border-primary-500/20 text-sm italic text-primary-300 shadow-inner">
-                        <span className="opacity-50 text-[10px] uppercase font-bold block mb-1">Translation ({nativeLanguage})</span>
-                        &quot;{message.translation}&quot;
-                      </div>
-                    )}
+
                   </div>
 
                   {message.type === 'user' && (
@@ -678,14 +571,20 @@ function LearnPageContent() {
               <X className="w-10 h-10" />
             </button>
 
-            <div className="text-center mb-16">
+            <div className="text-center mb-10">
               <h2 className="text-4xl font-bold text-white mb-4 tracking-tight">{t('practice')}</h2>
-              <div className="flex items-center justify-center gap-3">
+              <div className="flex items-center justify-center gap-3 flex-wrap">
                 <span className="px-3 py-1 rounded-full bg-primary-500/20 text-primary-400 text-sm font-medium border border-primary-500/30">
-                  {lang}
+                  {currentSubject.emoji} {currentSubject.name}
                 </span>
                 <span className="w-1.5 h-1.5 rounded-full bg-gray-600" />
-                <span className="text-gray-400 font-medium">{topic}</span>
+                <span className="px-3 py-1 rounded-full bg-white/5 text-gray-400 text-sm border border-white/10">
+                  {currentMode.icon} {currentMode.title}
+                </span>
+                <span className="w-1.5 h-1.5 rounded-full bg-gray-600" />
+                <span className="px-3 py-1 rounded-full bg-white/5 text-gray-400 text-sm border border-white/10">
+                  {currentStyle.traits[0]} {currentStyle.name}
+                </span>
               </div>
             </div>
 
@@ -704,25 +603,19 @@ function LearnPageContent() {
                       : 'bg-dark-800 text-white border border-white/5'
                       }`}>
                       <p className="text-sm font-medium opacity-70 mb-1">
-                        {message.type === 'ai' ? 'MisSpoke AI' : 'You'}
+                        {message.type === 'ai' ? `Study Buddy AI` : 'You'}
                       </p>
                       <p className="text-lg leading-relaxed">{message.content}</p>
                       {message.type === 'ai' && (
                         <button
-                          onClick={() => handleTranslate(message.id, message.content)}
-                          disabled={message.isTranslating}
+                          onClick={() => handleListen(message.content)}
                           className="mt-2 text-xs text-primary-400 hover:text-primary-300 transition-colors flex items-center gap-1"
                         >
-                          <LanguagesIcon className="w-3 h-3" />
-                          {message.isTranslating ? 'Translating...' : (message.translation ? 'Re-translate' : 'Translate')}
+                          <Volume2 className="w-3 h-3" />
+                          Listen again
                         </button>
                       )}
-                      {message.translation && (
-                        <p className="mt-2 pt-2 border-t border-white/10 text-sm italic text-gray-300 bg-white/5 p-2 rounded-lg">
-                          <span className="text-[9px] uppercase font-bold text-primary-400 block mb-1 opacity-70">{nativeLanguage}</span>
-                          {message.translation}
-                        </p>
-                      )}
+
                     </div>
                   </motion.div>
                 ))}
@@ -770,7 +663,9 @@ function LearnPageContent() {
 
               <div className="text-center">
                 <p className="text-xl text-white font-semibold mb-6 tracking-wide">
-                  {conversation.isSpeaking ? `${personality} ${lang} ${t('speaking_suffix')}` : t('listening')}
+                  {conversation.isSpeaking
+                    ? `${currentStyle.name} ${t('speaking_suffix')}`
+                    : t('listening')}
                 </p>
 
                 <div className="flex items-center justify-center gap-6">

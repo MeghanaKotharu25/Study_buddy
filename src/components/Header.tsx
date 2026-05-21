@@ -10,10 +10,9 @@ import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 
 export default function Header() {
-    const [user, setUser] = useState<{ name: string; email: string; learningLanguage?: string } | null>(null);
+    const [user, setUser] = useState<{ name: string; email: string } | null>(null);
     const { t } = useTranslation();
     const pathname = usePathname();
-
     const router = useRouter();
 
     useEffect(() => {
@@ -30,7 +29,6 @@ export default function Header() {
         };
         fetchUser();
 
-        // Listen for auth changes
         const { data: { subscription } } = supabase.auth.onAuthStateChange(() => {
             fetchUser();
         });
@@ -40,8 +38,9 @@ export default function Header() {
 
     const navItems = [
         { name: 'Home', path: '/' },
-        { name: 'Dashboard', path: '/languages' },
-        { name: 'Community', path: '/community' }
+        { name: 'Subjects', path: '/subjects' },
+        { name: 'Dashboard', path: '/dashboard' },
+        { name: 'Community', path: '/community' },
     ];
 
     return (
@@ -51,18 +50,18 @@ export default function Header() {
                 animate={{ y: 0, opacity: 1 }}
                 className="glass-card pointer-events-auto bg-[#2a2a2a]/90 backdrop-blur-xl border border-white/10 rounded-full px-2 py-2 flex items-center shadow-2xl max-w-2xl w-full justify-between"
             >
-                {/* Logo Area / Left Nav */}
+                {/* Navigation Pills */}
                 <div className="flex items-center gap-1">
-                    {/* Navigation Pills */}
                     <div className="flex items-center bg-white/5 rounded-full p-1">
                         {navItems.map((item) => (
                             <Link
                                 key={item.name}
                                 href={item.path}
-                                className={`px-6 py-2 rounded-full text-sm font-medium transition-all duration-300 ${pathname === item.path
-                                    ? 'bg-[#1e1e1e] text-white shadow-lg'
-                                    : 'text-stone-400 hover:text-white hover:bg-white/5'
-                                    }`}
+                                className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
+                                    pathname === item.path
+                                        ? 'bg-[#1e1e1e] text-white shadow-lg'
+                                        : 'text-stone-400 hover:text-white hover:bg-white/5'
+                                }`}
                             >
                                 {item.name}
                             </Link>
@@ -70,7 +69,7 @@ export default function Header() {
                     </div>
                 </div>
 
-                {/* Right Area: Search & Profile */}
+                {/* Right: Search & Profile */}
                 <div className="flex items-center gap-3 pr-2">
                     <button className="w-10 h-10 rounded-full flex items-center justify-center text-stone-400 hover:text-white hover:bg-white/5 transition-colors">
                         <Search className="w-5 h-5" />
@@ -97,10 +96,16 @@ export default function Header() {
                         </div>
                     ) : (
                         <div className="flex items-center gap-2">
-                            <Link href="/login" className="px-5 py-2 rounded-full text-sm font-bold text-white bg-white/5 hover:bg-white/10 transition-colors">
+                            <Link
+                                href="/login"
+                                className="px-5 py-2 rounded-full text-sm font-bold text-white bg-white/5 hover:bg-white/10 transition-colors"
+                            >
                                 {t('login', 'Log In')}
                             </Link>
-                            <Link href="/signup" className="px-5 py-2 rounded-full text-sm font-bold text-dark-900 bg-white hover:bg-stone-100 transition-colors shadow-lg shadow-white/10">
+                            <Link
+                                href="/signup"
+                                className="px-5 py-2 rounded-full text-sm font-bold text-dark-900 bg-white hover:bg-stone-100 transition-colors shadow-lg shadow-white/10"
+                            >
                                 {t('signup', 'Sign Up')}
                             </Link>
                         </div>

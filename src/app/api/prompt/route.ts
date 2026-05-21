@@ -6,15 +6,14 @@ export async function POST(request: Request) {
   const apiKey = process.env.OPENROUTER_API_KEY || process.env.NEXT_PUBLIC_OPENROUTER_API_KEY;
   console.log('DEBUG: API Key present:', !!apiKey);
 
-  let language, personality, topic, level;
+  let subject, style, mode, level;
 
   try {
     // Safely parse body
     interface PromptRequestBody {
-      language?: string;
-      nativeLanguage?: string;
-      personality?: string;
-      topic?: string;
+      subject?: string;
+      style?: string;
+      mode?: string;
       level?: string;
       historyContext?: string;
     }
@@ -27,32 +26,30 @@ export async function POST(request: Request) {
       console.warn('Empty or invalid body provided to prompt generation');
     }
 
-    language = body.language;
-    const nativeLanguage = body.nativeLanguage || 'English';
-    personality = body.personality;
-    topic = body.topic;
+    subject = body.subject;
+    style = body.style;
+    mode = body.mode;
     level = body.level;
 
-    if (!language) {
-      return NextResponse.json({ error: 'Language is required' }, { status: 400 });
+    if (!subject) {
+      return NextResponse.json({ error: 'Subject is required' }, { status: 400 });
     }
 
     const prompt = `
-      You are generating the SYSTEM PROMPT for an AI language tutor.
+      You are generating the SYSTEM PROMPT for an AI study tutor.
       
       STRICT REQUIREMENTS:
-      1. Target Language: ${language} (The AI MUST speak primarily in this language).
-      2. Persona: ${personality} (The AI MUST embody this personality throughout).
-      3. User's Native Language: ${nativeLanguage} (Only for translations/explanations).
-      4. Level: ${level || 'Beginner'}
-      5. Current Topic: ${topic || 'Immersive Daily Conversation'}
+      1. Subject: ${subject}
+      2. Persona / Teaching Style: ${style} (The AI MUST embody this personality throughout).
+      3. Level: ${level || 'Intermediate'}
+      4. Current Study Mode: ${mode || 'Learn Concept'}
       
       CRITICAL: Output valid JSON only. NO Markdown. NO comments.
       
       Output Format:
       {
         "systemPrompt": "A detailed instruction set for the AI tutor",
-        "firstMessage": "The opening greeting in ${language}"
+        "firstMessage": "The opening greeting"
       }
     `;
 
@@ -78,8 +75,8 @@ export async function POST(request: Request) {
       console.error('Failed to parse (even sanitized) response:', sanitizedText);
       // Try one more time with simple repair or fallback
       return NextResponse.json({
-        systemPrompt: `You are a ${personality} ${language} tutor. Teach ${topic}.`,
-        firstMessage: `Hello! Let's learn ${language}.`
+        systemPrompt: `You are a ${style} ${subject} tutor. Teach using ${mode} mode.`,
+        firstMessage: `Hello! Let's learn ${subject}.`
       });
     }
 
@@ -87,8 +84,8 @@ export async function POST(request: Request) {
     console.error('Error in prompt route:', error);
     // Fallback to static prompt on error
     return NextResponse.json({
-      systemPrompt: `You are a ${personality || 'friendly'} ${language || 'language'} tutor. Teach ${topic || 'conversation'}.`,
-      firstMessage: `Hello! Let's learn ${language || 'a new language'}.`
+      systemPrompt: `You are a ${style || 'friendly'} ${subject || 'subject'} tutor. Teach using ${mode || 'Learn Concept'} mode.`,
+      firstMessage: `Hello! Let's start studying ${subject || 'this subject'}.`
     });
   }
 }

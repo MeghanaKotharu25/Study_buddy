@@ -74,8 +74,8 @@ export default function SignupPage() {
                     >
                         <Sparkles className="w-8 h-8 text-white" />
                     </motion.div>
-                    <h1 className="text-3xl font-bold text-white mb-2 tracking-tight">Join MisSpoke</h1>
-                    <p className="text-gray-400">Master new languages with AI precision</p>
+                    <h1 className="text-3xl font-bold text-white mb-2 tracking-tight">Join Study Buddy</h1>
+                    <p className="text-gray-400">Your AI-powered study partner for every subject</p>
                 </div>
 
                 {/* Form Card */}

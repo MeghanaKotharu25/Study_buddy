@@ -1,76 +1,70 @@
-# MisSpoke
+# Study Buddy
 
-**MisSpoke** is an AI-powered, voice-first language learning platform that helps users practice real conversations with adaptive AI tutors. It combines live voice interaction, text chat, tutor personalities, translations, session memory, and learning analytics into one conversational learning experience.
+**Study Buddy** is an AI-powered, voice-first student study assistant that helps users learn subjects, revise topics, and prepare for exams through interactive conversations. It combines live voice interaction, adaptive teaching styles, exam-focused coaching, and detailed progress analytics into a premium student experience.
 
-Built for the **ElevenLabs Challenge**, MisSpoke focuses on what most language apps avoid: actually speaking.
+Built for the next generation of learners, Study Buddy focuses on active recall and conversational learning — helping you master complex concepts by talking through them.
 
 ---
 
-## Why MisSpoke?
+## Why Study Buddy?
 
-Most language learning tools are built around flashcards, streaks, and passive memorization. MisSpoke is built around conversation.
+Traditional studying is often passive — reading textbooks or watching videos. Study Buddy makes learning active.
 
-The goal is simple: help learners become confident speakers by letting them practice realistic scenarios with AI tutors that remember their progress, adapt to their level, and respond in a natural teaching style.
+The goal is simple: help students become masters of their subjects by letting them practice realistic scenarios (like oral exams/vivas) with AI teachers that remember their progress, identify weak areas, and adapt their teaching style to match the student's needs.
 
 ---
 
 ## Core Features
 
-### Voice-first AI tutoring
+### Voice-first AI Tutoring
 
-- Real-time voice conversations using ElevenLabs Conversational AI
-- Microphone-based speaking practice
-- AI tutor voice responses
-- Language/accent-aware session configuration
-- Voice overlay with live conversation UI
+- Real-time voice study sessions using ElevenLabs Conversational AI
+- Microphone-based active recall practice
+- AI teacher voice responses with subject-specific accents
+- Adaptive teaching styles (Strict Teacher, Friendly Mentor, etc.)
+- Voice overlay with live session UI
 
-### Text-based practice
+### Smart Study Modes
 
-- Chat with the AI tutor when voice mode is not active
-- Context-aware responses using previous messages
-- Dynamic tutor behavior based on language, topic, level, and personality
+- **Learn a Concept**: Structured explanations with examples and analogies
+- **Exam Preparation**: Focus on high-yield topics and exam patterns
+- **Viva Practice**: Rapid-fire Q&A to prepare for oral exams
+- **Doubt Solving**: Instant, clear answers to specific questions
+- **Quick Summary**: Concise overviews for last-minute revision
 
-### Tutor personalities
+### Adaptive Teaching Styles
 
-Users can choose different tutor styles, including:
+Users can choose different teaching approaches, including:
 
-- Cheerful
-- Calm
-- Motivating
-- Intellectual
-- Creative
-- Casual
-- Empathetic
-- Energetic
+- **Strict Teacher**: Focused on accuracy, discipline, and rigorous questioning
+- **Friendly Mentor**: Encouraging, supportive, and great for building confidence
+- **Conceptual Explainer**: Breaks down complex topics into simple, relatable parts
+- **Exam-Focused Coach**: Direct, concise, and focused on marks and efficiency
+- **Viva Interviewer**: Simulates a high-pressure oral exam environment
 
-Each personality changes how the tutor explains, corrects, motivates, and responds.
+### Comprehensive Subject Coverage
 
-### Multi-language learning flow
+- Computer Science (Data Structures, OS, DBMS, Networks)
+- Engineering subjects
+- Academic disciplines
+- Dynamic UI support for different learning contexts
 
-- Select native language
-- Select target learning language
-- Practice languages such as Spanish, French, Japanese, German, Italian, Korean, Mandarin, Hindi, Tamil, Telugu, Malayalam, and Kannada
-- Translate tutor messages into the learner's native language
-- Dynamic UI translation support
+### Session Memory and Progress Analytics
 
-### Session memory and learning analytics
+Study Buddy tracks useful learning signals to help you improve:
 
-MisSpoke tracks useful learning signals across practice sessions:
-
-- Conversation history
-- Common mistakes
-- Vocabulary learned
-- Corrections
-- Confidence scores
-- Strengths and weaknesses
-- Session summaries
-- Recent practice patterns
+- Study history and session duration
+- Weak topics and common misconceptions
+- Concept mastery levels
+- Confidence scores across subjects
+- Detailed session summaries
+- Streak tracking and achievement systems
 
 ### Authentication
 
 - Supabase-based login and signup
-- Persistent authenticated sessions
-- Profile-aware learning flow
+- Persistent authenticated profiles
+- Progress syncing across sessions
 
 ---
 
@@ -78,26 +72,26 @@ MisSpoke tracks useful learning signals across practice sessions:
 
 ### Frontend
 
-- Next.js 15
+- Next.js 15 (App Router)
 - React 19
 - TypeScript
 - Tailwind CSS
-- Framer Motion
-- Lucide React icons
+- Framer Motion (Animations)
+- Lucide React (Icons)
 
-### AI and voice
+### AI and Voice
 
 - ElevenLabs Conversational AI
-- OpenRouter API
+- OpenRouter API (LLM Inference)
 - Multi-model fallback logic
-- Google Generative AI SDK dependency included for AI-related workflows
+- Adaptive prompt engineering
 
-### Backend and storage
+### Backend and Storage
 
 - Next.js API routes
-- Supabase authentication
-- IndexedDB via `idb`
-- Local session persistence
+- Supabase Authentication
+- IndexedDB via `idb` for local session persistence
+- Supabase for cloud sync (planned)
 
 ---
 
@@ -107,39 +101,39 @@ MisSpoke tracks useful learning signals across practice sessions:
 src/
 ├── app/
 │   ├── api/
-│   │   ├── chat/           # Text tutor responses
-│   │   ├── prompt/         # Dynamic tutor prompt generation
+│   │   ├── chat/           # AI tutor text responses
+│   │   ├── prompt/         # Dynamic teaching style prompts
 │   │   ├── summary/        # Session summaries and analysis
-│   │   ├── translate/      # Message translation
-│   │   └── translate-ui/   # UI translation
-│   ├── learn/              # Main voice/text practice page
+│   │   ├── translate/      # Content explanation/translation
+│   │   └── translate-ui/   # UI label management
+│   ├── subjects/           # Subject selection flow
+│   ├── study-mode/         # Study mode configuration
+│   ├── teaching-style/     # AI persona selection
+│   ├── dashboard/          # Student progress dashboard
+│   ├── learn/              # Main interactive study session
 │   ├── login/              # Login page
 │   ├── signup/             # Signup page
-│   ├── profile/            # User profile
-│   ├── personalities/      # Tutor personality selection
-│   ├── languages/          # Target language selection
-│   ├── native-language/    # Native language selection
-│   ├── diagnostic/         # Diagnostic flow
-│   └── community/          # Community page
-├── components/             # Shared UI components
-├── constants/              # App constants
+│   ├── profile/            # User profile settings
+│   └── community/          # Student community (stub)
+├── components/             # Reusable UI components (Header, Cards, etc.)
+├── constants/              # App configuration (subjects, modes, styles)
 ├── hooks/                  # Custom React hooks
 ├── lib/
-│   ├── memory/             # Local learning memory/session store
-│   ├── openrouter/         # OpenRouter client and fallback logic
-│   └── supabase/           # Supabase client
-└── styles/                 # Global styling
+│   ├── memory/             # Local storage & session management
+│   ├── openrouter/         # AI model orchestration
+│   └── supabase/           # Backend client
+└── styles/                 # Global CSS and themes
 ```
 
 ---
 
 ## How It Works
 
-1. The learner chooses a native language, target language, and tutor personality.
-2. MisSpoke generates a tutor prompt based on the selected language, level, topic, and personality.
-3. The learner starts either a voice session or a text chat.
-4. The AI tutor responds conversationally, corrects mistakes, and adapts to the session context.
-5. After practice, the app stores learning signals such as vocabulary, mistakes, confidence scores, and session history.
+1. **Select a Subject**: Choose the area you want to master.
+2. **Pick a Mode**: Decide if you want to learn, revise, or practice for a viva.
+3. **Choose a Style**: Select the AI teacher persona that fits your mood.
+4. **Interactive Session**: Start a voice or text session. The AI adapts to your level and provides real-time feedback.
+5. **Track Progress**: After the session, view your dashboard to see mastered topics and areas needing revision.
 
 ---
 
@@ -148,8 +142,8 @@ src/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/Mrudula-itsjuzme/speak134.git
-cd speak134
+git clone https://github.com/Mrudula-itsjuzme/Study_buddy.git
+cd Study_buddy
 ```
 
 ### 2. Install dependencies
@@ -179,88 +173,6 @@ ELEVENLABS_API_KEY=your_elevenlabs_api_key
 npm run dev
 ```
 
-Open the app at:
-
-```bash
-http://localhost:3000
-```
-
----
-
-## Available Scripts
-
-| Command | Description |
-|---|---|
-| `npm run dev` | Start the local development server with Turbopack |
-| `npm run build` | Build the production app |
-| `npm run start` | Run the production build |
-| `npm run lint` | Run lint checks |
-
----
-
-## API Routes
-
-| Route | Purpose |
-|---|---|
-| `/api/chat` | Generates text-based tutor responses |
-| `/api/prompt` | Creates dynamic tutor prompts |
-| `/api/summary` | Generates learning/session summaries |
-| `/api/translate` | Translates tutor messages |
-| `/api/translate-ui` | Translates UI labels |
-
----
-
-## Current Status
-
-Implemented:
-
-- Voice-based AI tutor sessions
-- Text chat fallback
-- Dynamic tutor prompts
-- Multiple tutor personalities
-- Native language and target language selection
-- Translation support
-- Session memory
-- IndexedDB persistence
-- Supabase authentication
-- Confidence score tracking
-- Conversation history tracking
-- Learning pattern extraction
-
-Planned improvements:
-
-- Cloud sync for session history
-- More detailed pronunciation scoring
-- Better long-term memory
-- Gamified progress system
-- Streaks and achievements
-- Community learning features
-- Leaderboards
-- More polished mobile experience
-- Stronger dashboard analytics
-
----
-
-## Screenshots
-
-Screenshots can be added here once the UI is finalized.
-
-```markdown
-![Home Page](./screenshots/home.png)
-![Voice Practice](./screenshots/voice-practice.png)
-![Learning Dashboard](./screenshots/dashboard.png)
-```
-
----
-
-## Notes for Running Locally
-
-- Browser microphone permission is required for voice practice.
-- ElevenLabs voice sessions require a valid agent ID.
-- OpenRouter is used for AI tutor responses and analysis.
-- Supabase is used for authentication.
-- Some learning memory is stored locally through IndexedDB.
-
 ---
 
 ## Author
@@ -273,4 +185,4 @@ GitHub: [@Mrudula-itsjuzme](https://github.com/Mrudula-itsjuzme)
 
 ## License
 
-This project is currently intended for educational, experimental, and hackathon-style use.
+This project is currently intended for educational and experimental use.
